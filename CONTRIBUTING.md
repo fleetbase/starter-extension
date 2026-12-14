@@ -1,25 +1,30 @@
-# How To Contribute
+# Contributing
 
-## Installation
+## Set up
 
-* `git clone <repository-url>`
-* `cd console-iam`
-* `yarn install`
+```bash
+git clone <repository-url>
+cd <repository>
+corepack enable
+pnpm install
+composer install
+ln -s server_vendor vendor   # Pest needs vendor/autoload.php
+```
 
-## Linting
+## Check your change
 
-* `yarn lint`
-* `yarn lint:fix`
+```bash
+pnpm lint
+pnpm test:ember
+pnpm build
 
-## Running tests
+composer lint
+composer test:types
+composer test:unit
+```
 
-* `ember test` – Runs the test suite on the current Ember version
-* `ember test --server` – Runs the test suite in "watch mode"
-* `ember try:each` – Runs the test suite against multiple Ember versions
+To try the extension in a running Fleetbase, follow "Try it in Fleetbase" in the [starter extension's README](https://github.com/fleetbase/starter-extension#try-it-in-fleetbase).
 
-## Running the dummy application
+## Pull requests
 
-* `ember serve`
-* Visit the dummy application at [http://localhost:4200](http://localhost:4200).
-
-For more information on using ember-cli, visit [https://cli.emberjs.com/release/](https://cli.emberjs.com/release/).
+Open pull requests against `main`, with a short description of what changes for people who use the extension.

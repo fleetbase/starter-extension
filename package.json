@@ -32,14 +32,12 @@
         "start": "ember serve",
         "test": "concurrently \"npm:lint\" \"npm:test:*\" --names \"lint,test:\"",
         "test:ember": "ember test",
-        "test:ember-compatibility": "ember try:each",
-        "publish:npm": "npm config set registry https://registry.npmjs.org/ && npm publish",
-        "publish:github": "npm config set '@fleetbase:registry' https://npm.pkg.github.com/ && npm publish"
+        "test:ember-compatibility": "ember try:each"
     },
     "dependencies": {
         "@babel/core": "^7.23.2",
-        "@fleetbase/ember-core": "^0.3.27",
-        "@fleetbase/ember-ui": "^0.4.7",
+        "@fleetbase/ember-core": "^0.4.4",
+        "@fleetbase/ember-ui": "^0.4.8",
         "@fortawesome/ember-fontawesome": "^2.0.0",
         "@fortawesome/fontawesome-svg-core": "6.4.0",
         "@fortawesome/free-brands-svg-icons": "6.4.0",
