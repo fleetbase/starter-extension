@@ -1,0 +1,142 @@
+name: Registry Publish
+
+# Publishes a tagged release to the Fleetbase Extensions Registry (https://registry.fleetbase.io),
+# with ready-built console files, so a Fleetbase that installs this extension loads its console
+# half from the registry instead of rebuilding its console.
+#
+# How it works: the job checks out fleetbase/fleetbase at its latest release (or the `fleetbase`
+# input), installs this engine into that console, builds the console once, and `flb build
+# --prebuilt` takes the engine's files out of the build. `flb publish` then uploads the archives,
+# waits for the registry's checks and submits the release for review.
+#
+# Before the first tag:
+#   1. Publish the first release by hand (`flb publish`) so the listing exists, or create the
+#      listing in Studio.
+#   2. Add a trusted publisher to the listing (Studio → your extension → Access): this
+#      repository, workflow `registry.yml`, refs `refs/tags/v*`. The job then signs in with the
+#      GitHub OIDC token, so no secret is stored. Keep the publish step in this file: the registry
+#      matches this repository's workflow file, so a reusable workflow elsewhere would not match.
+#      Without a trusted publisher, set `token:` on the publish step to a secret holding a personal
+#      token with the publish scope (`flb token create --name ci --scopes publish --show-token`).
+#
+# Release: bump the version (`flb bump patch`), commit, then push a tag that matches
+# extension.json, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+#
+# A pull request that changes this file runs everything except the publish, as a rehearsal.
+# workflow_dispatch is the recovery path: run it from the tag ("Use workflow from: Tags").
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/registry.yml']
+  workflow_dispatch:
+    inputs:
+      fleetbase:
+        description: 'fleetbase/fleetbase tag or branch whose console the files are built with. Default: its latest release.'
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: registry-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 22.x
+  PNPM_VERSION: 11.0.9
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: extension
+
+      - name: Read the version
+        id: version
+        working-directory: extension
+        run: |
+          version="$(node -p "require('./extension.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match extension.json version $version."
+            exit 1
+          fi
+
+      - name: Pick the Fleetbase release to build with
+        id: fleetbase
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.fleetbase }}
+        run: |
+          ref="${REQUESTED:-$(gh api repos/fleetbase/fleetbase/releases/latest --jq .tag_name)}"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Building with fleetbase/fleetbase@$ref" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: fleetbase/fleetbase
+          ref: ${{ steps.fleetbase.outputs.ref }}
+          path: fleetbase
+          sparse-checkout: console
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Install the Fleetbase CLI
+        run: npm install --global --no-audit --no-fund "@fleetbase/cli@^2"
+
+      - name: Pack the engine
+        working-directory: extension
+        run: flb build
+
+      # If the engine depends on private npm packages, write an .npmrc for them before this step.
+      - name: Install the console with this engine
+        working-directory: fleetbase/console
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm add "$GITHUB_WORKSPACE/extension/.fleetbase/build/$VERSION/engine-$VERSION.tgz" --config.ignore-workspace-root-check=true
+
+      # FLEETBASE_HOST_MODULES makes the build list the modules the console provides, which is
+      # how the ready-built files know what they can leave to it.
+      - name: Build the console
+        working-directory: fleetbase/console
+        env:
+          FLEETBASE_HOST_MODULES: 1
+        run: pnpm exec ember build --environment=production --output-path="$RUNNER_TEMP/console-dist"
+
+      - name: Take the engine's ready-built files out of the console build
+        working-directory: extension
+        run: flb build --prebuilt --console "$GITHUB_WORKSPACE/fleetbase/console" --console-dist "$RUNNER_TEMP/console-dist"
+
+      - name: Keep the release archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: extension/.fleetbase/build/${{ steps.version.outputs.version }}/
+          include-hidden-files: true
+          retention-days: 14
+
+      - name: Publish to the Fleetbase Extensions Registry
+        if: github.event_name != 'pull_request'
+        uses: fleetbase/fleetbase-cli/action@v2
+        with:
+          path: extension
+          node-version: ''
+          args: --no-build

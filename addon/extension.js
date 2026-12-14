@@ -10,7 +10,7 @@ export default {
         menuService.registerHeaderMenuItem('Starter', 'console.starter', {
             icon: 'layer-group',
             priority: 5,
-            description: 'Samle starter extension for developing in Fleetbase.',
+            description: 'Sample starter extension for developing in Fleetbase.',
             shortcuts: [],
         });
     },
