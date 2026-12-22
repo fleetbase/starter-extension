@@ -26,18 +26,31 @@ composer install
 - the npm package (`@acme/fleet-insights-engine`)
 - the Composer package (`acme/fleet-insights-api`)
 - the PHP namespace (`Acme\FleetInsights`)
-- the engine route
-- the menu item and the class names
+- the engine route, the API namespace (`fleet-insights/int/v1`) and the permission names (`fleet-insights update item`)
+- the sample model, its table, the translation keys, the menu item and the class names
 
 It then writes a fresh `extension.json` and `README.md`. Run `flb init --help` for every option, including `--organization`, `--console` and `--api`.
 
 ## Requirements
 
 - Node.js 22 or later, with pnpm (the version in `packageManager` in `package.json`; `corepack enable` picks it up)
-- PHP 8.2 or later, with Composer
+- PHP 8.2 or later, with Composer (CI runs 8.4)
 - A Fleetbase instance to try the extension in: see the [development setup](https://fleetbase.io/docs/platform/quickstart/development-setup)
 
-The engine is built against the console of Fleetbase 0.9 (`@fleetbase/ember-core` 0.4, `@fleetbase/ember-ui` 0.4). Keep both at the versions of the console you target. The registry only loads a ready-built engine into a console with the same minor versions of these two packages.
+The engine is built for the window UI of Fleetbase 0.10 (`@fleetbase/ember-core` 0.5, `@fleetbase/ember-ui` 0.5), so `compat.console` is `>=0.10.0 <1.0.0`. Keep both packages at the versions of the console you target. The registry only loads a ready-built engine into a console with the same minor versions of these two packages. [Building on the window UI](https://fleetbase.io/docs/extension-development/window-ui/build-an-extension) walks through this starter; [Migrating to the window UI](https://fleetbase.io/docs/extension-development/window-ui/migrating) covers an extension built for 0.9.
+
+## What it does
+
+The starter is a small, complete window-UI extension, so a new one starts from patterns that work on the canvas and in the classic layout:
+
+- **A module in the dock.** `addon/extension.js` registers the header item with a colour, a description and its pages as shortcuts, so the dock's menu, the command palette and the classic header all list them.
+- **A list.** `items` is a `Layout::Resource::Tabular` page: it claims its window, and its search, filters, columns, row actions, pager and empty state come from the controller.
+- **A sheet.** Opening a row shows `items.index.details` as a `Layout::Resource::Panel`, a sheet over the list that can be opened as a tab or popped out. `new` and `edit` are sheets too, with a save task, and Cancel rolls the record back.
+- **A settings page.** `settings` uses `Settings::Page`, `Settings::Section` and `Settings::Row`. The console's settings bar counts the edits and calls the controller's `saveSettings` or `getSettings`; the server stores them per organization.
+- **A permission schema.** `server/src/Auth/Schemas/Starter.php` gives IAM `starter <action> item` and `starter <action> settings` permissions; the sheet buttons and the settings endpoint check them.
+- **A dashboard widget.** `widget/items-overview` follows the dashboard's grid-card rule: the grid item is the card, so the widget draws no frame of its own.
+- **A page for other extensions.** `virtual` renders a component another extension registers with `registerMenuItem('engine:starter', …)`.
+- **Theme tokens.** `addon/styles/starter-engine.css` only uses the console's `--fb-*` tokens, so light and dark follow the theme.
 
 ## What's inside
 
@@ -46,14 +59,21 @@ The engine is built against the console of Fleetbase 0.9 (`@fleetbase/ember-core
 | `extension.json` | The manifest: name, version, the two packages, the Fleetbase versions the release works with (`compat`) and the catalog listing (`listing`). `flb build` validates it. |
 | `package.json` | The console engine's npm package. `fleetbase.route` is the route it mounts at. |
 | `index.js` | Builds the engine. It is lazy-loaded: the console downloads it when someone first opens it. |
-| `addon/extension.js` | `setupExtension(app, universe)`: runs when the console boots. Register menu items, widgets and components here. |
-| `addon/engine.js`, `addon/routes.js` | The engine class, the services it shares with the console, and its routes. |
-| `addon/routes/`, `addon/templates/` | The engine's screens. The starter has one, `home`. |
-| `app/` | Re-exports of what the console must resolve from `addon/`. |
-| `translations/en-us.yaml` | The engine's strings. |
+| `addon/extension.js` | `setupExtension(app, universe)`: runs when the console boots, before the engine is downloaded. Register the dock module, widgets and components here. It may only import `@fleetbase/ember-core`, `@fleetbase/ember-ui` and `@ember/*` modules. |
+| `addon/engine.js`, `addon/routes.js` | The engine class, the services it shares with the console, and its routes: `home`, `items` (with `new`, `details` and `edit` sheets nested under the list), `settings` and `virtual`. |
+| `addon/routes/`, `addon/controllers/`, `addon/templates/` | The engine's screens. |
+| `addon/components/item/`, `addon/components/widget/` | The item's form and facts, and the dashboard widget. |
+| `addon/models/`, `addon/adapters/`, `addon/serializers/` | The `starter-item` model and how it reaches `starter/int/v1/items`. |
+| `addon/styles/starter-engine.css` | The engine's styles, in `--fb-*` tokens. |
+| `app/` | Re-exports of what the console must resolve from `addon/`. Every new route, controller, template, component, model, adapter and serializer needs one. |
+| `translations/en-us.yaml` | The engine's strings, under `starter.`. |
 | `composer.json` | The server package. Composer installs into `server_vendor/`. |
 | `server/src/Providers/StarterServiceProvider.php` | Loads the routes, migrations (`server/migrations/`), observers and expansions. |
-| `server/src/routes.php` | API routes. Routes the console calls go under `int/v1` behind `fleetbase.protected`. |
+| `server/src/routes.php` | API routes. Routes the console calls go under `int/v1` behind `fleetbase.protected`: `items` (list, find, create, update, delete) and `settings`. |
+| `server/src/Models/Item.php`, `server/migrations/` | The sample model and its `starter_items` table. |
+| `server/src/Http/Controllers/ItemController.php`, `server/src/Http/Filter/ItemFilter.php` | The items API, and its query filters (scoped to the organization). |
+| `server/src/Http/Controllers/SettingController.php` | Reads and saves the organization's settings. |
+| `server/src/Auth/Schemas/Starter.php` | The permission schema IAM shows. |
 | `server/src/Http/Controllers/StarterResourceController.php` | The base class for the extension's resource controllers. |
 | `server/config/starter.php` | Config, including the API route prefix. |
 | `server/tests/`, `tests/` | Pest tests for the server, QUnit tests for the engine. |
@@ -111,7 +131,7 @@ The [CLI README](https://github.com/fleetbase/fleetbase-cli#publishing-from-gith
 
 ## Changing the starter
 
-`flb init` renames by text replacement, so keep the starter's names as they are: `Starter`, `starter`, `@fleetbase/starter-engine`, `fleetbase/extension-starter` and the `Fleetbase\Starter` namespace. A new file whose name contains `Starter` also needs a rename rule in the CLI (`src/commands/init.ts`).
+`flb init` renames by text replacement, so keep the starter's names as they are: `Starter`, `starter`, `starter-item`, `starter_items`, `@fleetbase/starter-engine`, `fleetbase/extension-starter` and the `Fleetbase\Starter` namespace. A new file whose name contains `starter` or `Starter`, or a new kind of use of the name, also needs a rule in the CLI (`src/commands/init.ts`); its tests fail on any `starter` left in a scaffold of the fixture copy of this repository (`test/fixtures/starter`), so add the new file there too.
 
 To try a change, scaffold from your checkout:
 

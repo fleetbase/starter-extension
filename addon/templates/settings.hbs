@@ -1,0 +1,23 @@
+{{! A settings page asks for its window frame itself (window-claim); Settings::Page names the window, lays out the column and shows its skeleton while loading. }}
+<div class="h-full w-full" {{window-claim}}>
+    <Settings::Page @title={{t "starter.settings.title"}} @isLoading={{this.getSettings.isRunning}} data-test-starter-settings>
+        <Settings::Section @title={{t "starter.settings.new-items"}} @tip={{t "starter.settings.new-items-help"}}>
+            <Settings::Row @label={{t "starter.settings.default-status"}} @sub={{t "starter.settings.default-status-sub"}}>
+                <Settings::Choice
+                    @label={{t "starter.settings.default-status"}}
+                    @value={{this.settings.default_status}}
+                    @options={{this.statusOptions}}
+                    @onChange={{fn this.set "default_status"}}
+                />
+            </Settings::Row>
+            <Settings::Row @label={{t "starter.settings.default-currency"}} @for="starter-default-currency">
+                <CurrencySelect id="starter-default-currency" @currency={{this.settings.default_currency}} @onSelect={{fn this.set "default_currency"}} />
+            </Settings::Row>
+        </Settings::Section>
+        <Settings::Section @title={{t "starter.settings.list"}}>
+            <Settings::Row @label={{t "starter.settings.show-archived"}} @sub={{t "starter.settings.show-archived-sub"}}>
+                <Toggle @isToggled={{this.settings.show_archived}} @onToggle={{fn this.set "show_archived"}} />
+            </Settings::Row>
+        </Settings::Section>
+    </Settings::Page>
+</div>

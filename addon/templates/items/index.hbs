@@ -1,0 +1,23 @@
+{{! The Items list. On the window UI, Tabular claims the page's window, draws the filter bar and saved views, and hands its pager to the taskbar. }}
+<Layout::Resource::Tabular
+    @registry="starter:item:table"
+    @title={{t "starter.items.title"}}
+    @recordName={{t "starter.items.record"}}
+    @recordsName={{t "starter.items.records"}}
+    @searchQuery={{this.query}}
+    @onSearch={{perform this.search}}
+    @data={{@model}}
+    @columns={{this.columns}}
+    @actionButtons={{this.actionButtons}}
+    @onRowClick={{this.view}}
+    @page={{this.page}}
+    @onPageChange={{fn (mut this.page)}}
+    @setupTable={{fn (mut this.table)}}
+    @emptyStateTitle={{t "starter.items.empty.title"}}
+    @emptyStateDescription={{t "starter.items.empty.description"}}
+    @emptyStateIcon="box"
+    @emptyStateAction={{this.emptyStateAction}}
+    @controller={{this}}
+/>
+{{! An item, a new item and an edited item open here, as sheets over the list. }}
+{{outlet}}

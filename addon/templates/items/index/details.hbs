@@ -1,0 +1,11 @@
+{{! An item as a sheet over the list (a window of its own when popped out). }}
+<Layout::Resource::Panel
+    @registry="starter:item:details"
+    @resource={{@model}}
+    @headerTitle={{@model.name}}
+    @sheetWidth="lg"
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.close}}
+>
+    <Item::Details @item={{@model}} />
+</Layout::Resource::Panel>

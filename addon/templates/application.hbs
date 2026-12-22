@@ -1,6 +1,11 @@
-<EmberWormhole @to="sidebar-menu-items">
-    <Layout::Sidebar::Item @route="console.starter.home" @icon="home">Home</Layout::Sidebar::Item>
-</EmberWormhole>
+{{! On the window UI the dock lists this module's pages (the header item's shortcuts in extension.js). The classic layout, which people can still choose, gets a sidebar. }}
+{{#unless this.isCanvas}}
+    <EmberWormhole @to="sidebar-menu-items">
+        <Layout::Sidebar::Item @route="console.starter.home" @icon="home">{{t "starter.home.title"}}</Layout::Sidebar::Item>
+        <Layout::Sidebar::Item @route="console.starter.items" @icon="box">{{t "starter.items.title"}}</Layout::Sidebar::Item>
+        <Layout::Sidebar::Item @route="console.starter.settings" @icon="gear">{{t "starter.settings.title"}}</Layout::Sidebar::Item>
+    </EmberWormhole>
+{{/unless}}
 
 <Layout::Section::Container>
     {{outlet}}

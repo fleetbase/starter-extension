@@ -1,0 +1,13 @@
+{{! A new item as a sheet over the list. Saving is opt-in: @saveTask puts "Create Item" in the header. }}
+<Layout::Resource::Panel
+    @resource={{@model}}
+    @headerTitle={{t "starter.items.new"}}
+    @modelName="Item"
+    @sheetWidth="md"
+    @saveTask={{this.save}}
+    @pojoResource={{true}}
+    @saveDisabled={{cannot "starter create item"}}
+    @onPressCancel={{this.cancel}}
+>
+    <Item::Form @item={{@model}} />
+</Layout::Resource::Panel>
