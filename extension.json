@@ -9,7 +9,7 @@
     "api": "composer.json",
     "compat": {
         "console": ">=0.10.0 <1.0.0",
-        "api": "^2.0"
+        "api": "^2.1"
     },
     "listing": {
         "subtitle": "Starter Extension for Fleetbase"

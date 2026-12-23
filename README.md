@@ -34,7 +34,7 @@ It then writes a fresh `extension.json` and `README.md`. Run `flb init --help` f
 ## Requirements
 
 - Node.js 22 or later, with pnpm (the version in `packageManager` in `package.json`; `corepack enable` picks it up)
-- PHP 8.2 or later, with Composer (CI runs 8.4)
+- PHP 8.4, with Composer
 - A Fleetbase instance to try the extension in: see the [development setup](https://fleetbase.io/docs/platform/quickstart/development-setup)
 
 The engine is built for the window UI of Fleetbase 0.10 (`@fleetbase/ember-core` 0.5, `@fleetbase/ember-ui` 0.5), so `compat.console` is `>=0.10.0 <1.0.0`. Keep both packages at the versions of the console you target. The registry only loads a ready-built engine into a console with the same minor versions of these two packages. [Building on the window UI](https://fleetbase.io/docs/extension-development/window-ui/build-an-extension) walks through this starter; [Migrating to the window UI](https://fleetbase.io/docs/extension-development/window-ui/migrating) covers an extension built for 0.9.
