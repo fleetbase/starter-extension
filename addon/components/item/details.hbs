@@ -1,0 +1,23 @@
+<div class="starter-item-details" data-test-item-details>
+    <dl class="starter-facts">
+        <div>
+            <dt>{{t "starter.items.columns.id"}}</dt>
+            <dd>{{@item.public_id}}</dd>
+        </div>
+        <div>
+            <dt>{{t "starter.items.columns.status"}}</dt>
+            <dd><Badge @status={{@item.status}} /></dd>
+        </div>
+        <div>
+            <dt>{{t "starter.items.columns.price"}}</dt>
+            <dd>{{format-currency @item.price @item.currency}}</dd>
+        </div>
+        <div>
+            <dt>{{t "starter.items.columns.created"}}</dt>
+            <dd>{{n-a @item.createdAt}}</dd>
+        </div>
+    </dl>
+    {{#if @item.description}}
+        <p class="starter-item-description">{{@item.description}}</p>
+    {{/if}}
+</div>

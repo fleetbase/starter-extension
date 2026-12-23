@@ -36,3 +36,6 @@
 
 # flb build output
 /.fleetbase/
+
+# Composer installs the server package here
+/server_vendor/

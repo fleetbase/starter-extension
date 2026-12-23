@@ -9,8 +9,8 @@
     "license": "AGPL-3.0-or-later",
     "authors": [],
     "require": {
-        "php": "^8.2",
-        "fleetbase/core-api": "^2.0",
+        "php": "^8.4",
+        "fleetbase/core-api": "^2.1.0",
         "php-http/guzzle7-adapter": "^1.0",
         "psr/http-factory-implementation": "*"
     },

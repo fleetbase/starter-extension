@@ -1,4 +1,7 @@
-<div class="p-4">
-    <p>Welcome to your Fleetbase starter extension.</p>
+{{! The module's landing page. A page that isn't a Tabular list or a settings page asks for its window frame with window-claim. }}
+<div class="starter-home" {{window-claim}} data-test-starter-home>
+    <EmptyState @icon="layer-group" @title={{t "starter.home.title"}} @description={{t "starter.home.description"}}>
+        <Button @type="primary" @icon="box" @text={{t "starter.items.title"}} @onClick={{this.openItems}} />
+        <Button @icon="gear" @text={{t "starter.settings.title"}} @onClick={{this.openSettings}} />
+    </EmptyState>
 </div>
-{{outlet}}

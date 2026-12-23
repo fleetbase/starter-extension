@@ -1,0 +1,23 @@
+{{! A dashboard widget. The dashboard's grid item is the widget's card: the root draws no border, radius, background or shadow of its own (a widget that draws its own cards, like a strip of KPI tiles, puts fb-widget-bare on its root instead). }}
+<div class="starter-widget" data-test-starter-items-widget ...attributes>
+    <div class="starter-widget-header">
+        <span class="starter-widget-title">{{t "starter.widget.title"}}</span>
+        <LinkTo @route="console.starter.items" class="starter-widget-link">{{t "starter.widget.open"}}</LinkTo>
+    </div>
+    {{#if this.load.isRunning}}
+        <Skeleton::Text @lines={{2}} />
+    {{else if this.error}}
+        <ChartPlaceholder @title={{t "starter.widget.title"}} @message={{this.error}} @actionText={{t "starter.common.retry"}} @onAction={{perform this.load}} />
+    {{else}}
+        <div class="starter-widget-stats">
+            <div>
+                <span class="starter-widget-value">{{this.total}}</span>
+                <span class="starter-widget-label">{{t "starter.widget.total"}}</span>
+            </div>
+            <div>
+                <span class="starter-widget-value">{{this.active}}</span>
+                <span class="starter-widget-label">{{t "starter.items.status.active"}}</span>
+            </div>
+        </div>
+    {{/if}}
+</div>

@@ -33,7 +33,12 @@ Route::prefix($prefix)->namespace('Fleetbase\Starter\Http\Controllers')->group(
                 $router->group(
                     ['prefix' => 'v1', 'middleware' => ['fleetbase.protected']],
                     function (Router $router) {
-                        // $router->fleetbaseRoutes('resource');
+                        // GET, POST, PUT and DELETE items, served by ItemController
+                        $router->fleetbaseRoutes('items');
+
+                        // The Settings page
+                        $router->get('settings', 'SettingController@show');
+                        $router->post('settings', 'SettingController@save');
                     }
                 );
             }

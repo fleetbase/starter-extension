@@ -1,0 +1,20 @@
+<div class="starter-item-form" data-test-item-form>
+    <InputGroup @name={{t "starter.items.columns.name"}} @value={{@item.name}} @required={{true}} />
+    <InputGroup @name={{t "starter.items.fields.description"}}>
+        <Textarea @value={{@item.description}} class="form-input w-full" rows="3" />
+    </InputGroup>
+    <InputGroup @name={{t "starter.items.columns.price"}}>
+        {{! MoneyInput keeps nothing in sync by itself: the amount comes back through @onChange, as an integer in minor units. }}
+        <MoneyInput
+            class="w-full"
+            @value={{@item.price}}
+            @currency={{@item.currency}}
+            @canSelectCurrency={{true}}
+            @onChange={{this.setPrice}}
+            @onCurrencyChange={{this.setCurrency}}
+        />
+    </InputGroup>
+    <InputGroup @name={{t "starter.items.columns.status"}}>
+        <Settings::Choice @label={{t "starter.items.columns.status"}} @value={{@item.status}} @options={{this.statusOptions}} @onChange={{this.setStatus}} />
+    </InputGroup>
+</div>
